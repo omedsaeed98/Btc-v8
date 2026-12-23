@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BTC Institutional Terminal Pro v8.0 — Quant Donchian 4H Final Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #111827;
+      --bg-card-2: #161f33;
+      --bg-input: #0d1322;
+      --border: #1f2a44;
+      --border-soft: rgba(148, 163, 184, 0.14);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="light"] {
+      --bg-main: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-card-2: #f8fafc;
+      --bg-input: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: rgba(15, 23, 42, 0.1);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --green: #059669;
+      --green-bg: rgba(5, 150, 105, 0.12);
+      --red: #e11d48;
+      --red-bg: rgba(225, 29, 72, 0.12);
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.12);
+      --blue: #2563eb;
+      --blue-bg: rgba(37, 99, 235, 0.12);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #0b0f19;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .ticker-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .price-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .price-val {
+      font-size: 19px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-chg {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-live { background: var(--green-bg); color: var(--green); border-color: rgba(16, 185, 129, 0.3); }
+    .badge-sim { background: var(--amber-bg); color: var(--amber); border-color: rgba(245, 158, 11, 0.3); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); border-color: rgba(59, 130, 246, 0.3); }
+    .badge-red { background: var(--red-bg); color: var(--red); border-color: rgba(244, 63, 94, 0.3); }
+    .badge-muted { background: var(--bg-card-2); color: var(--text-muted); border-color: var(--border); }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .clock-box {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover { border-color: var(--blue); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-amber { background: var(--amber); color: #0b0f19; border-color: var(--amber); }
+    .btn-sm { padding: 5px 9px; font-size: 11px; }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .seg-btn.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    /* Grid Layouts */
+    .grid-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Chart */
+    .chart-wrap {
+      width: 100%;
+      height: 440px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+      background: var(--bg-input);
+    }
+
+    .chart-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-pill input { accent-color: var(--blue); cursor: pointer; }
+
+    /* Signal Banner */
+    .signal-banner {
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .signal-long { background: var(--green-bg); border-color: rgba(16, 185, 129, 0.45); }
+    .signal-short { background: var(--red-bg); border-color: rgba(244, 63, 94, 0.45); }
+    .signal-wait { background: var(--bg-card-2); border-color: var(--border); }
+
+    .signal-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-amber { color: var(--amber); }
+    .text-blue { color: var(--blue); }
+    .text-muted { color: var(--text-muted); }
+
+    /* Checklist */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 12px;
+    }
+
+    .check-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .check-right {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Metric mini box */
+    .metric-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .field input, .field select {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .alert-box.show { display: block; }
+    .alert-danger { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.45); }
+    .alert-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.45); }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: start;
+      border-bottom: 1px solid var(--border-soft);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg-card-2);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Equity Canvas */
+    .canvas-wrap {
+      width: 100%;
+      height: 210px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #equityCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      inset-inline-end: 20px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--blue);
+      box-shadow: var(--shadow);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom Modal (No alert/confirm) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9998;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 1100px) {
+      .grid-main { grid-template-columns: 1fr; }
+      .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-5 { grid-template-columns: 1fr; }
+      .chart-wrap { height: 340px; }
+      .clock-box { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TOP CONTROL BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">₿</div>
+        <div>
+          <div class="brand-title" data-i18n="appTitle">BTC Institutional Terminal Pro v8.0</div>
+          <div class="brand-sub" data-i18n="appSub">Quant Donchian 4H Final Edition • Zero-Lookahead</div>
+        </div>
+      </div>
+
+      <div class="ticker-group">
+        <div class="price-box">
+          <span class="badge badge-muted">BTC/USDT</span>
+          <span id="livePrice" class="price-val">$--,--</span>
+          <span id="liveChange" class="price-chg">--%</span>
+        </div>
+        <span id="modeBadge" class="badge badge-live"><span class="dot"></span><span data-i18n="modeLive">LIVE</span></span>
+      </div>
+
+      <div class="controls">
+        <div class="clock-box">
+          <span>UTC: <strong id="clockUtc">--:--:--</strong></span>
+          <span><span data-i18n="erbil">Erbil</span>: <strong id="clockErbil">--:--:--</strong></span>
+        </div>
+
+        <div class="seg-group" role="group" aria-label="Language">
+          <button class="seg-btn active" data-lang="en">EN</button>
+          <button class="seg-btn" data-lang="ku">کوردی</button>
+          <button class="seg-btn" data-lang="ar">عربي</button>
+        </div>
+
+        <button id="themeBtn" class="btn" title="Toggle Theme">🌙</button>
+        <button id="refreshBtn" class="btn btn-primary">↻ <span data-i18n="refresh">Refresh</span></button>
+      </div>
+    </header>
+
+    <!-- MAIN SECTION: CHART + LIVE DECISION & CHECKLIST -->
+    <section class="grid-main">
+      <!-- INTERACTIVE CHART CARD -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📈 <span data-i18n="chartTitle">4H Quant Donchian Chart</span></div>
+            <div class="card-sub" data-i18n="chartSub">Donchian 30 (Green/Red) • 1D EMA50 (Amber) • Closed-Candle Engine</div>
+          </div>
+          <div class="chart-toolbar">
+            <label class="toggle-pill">
+              <input type="checkbox" id="toggleHypo" checked />
+              <span data-i18n="previewBreakout">Preview Breakout Levels</span>
+            </label>
+            <label class="toggle-pill">
+              <input type="checkbox" id="toggleLiq" />
+              <span data-i18n="estLiqZones">Est. Liq Zones (25x/50x/100x)</span>
+            </label>
+            <button id="resetZoomBtn" class="btn btn-sm" data-i18n="resetZoom">Reset Zoom</button>
+          </div>
+        </div>
+        <div id="chartContainer" class="chart-wrap"></div>
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:11px; color:var(--text-muted);">
+          <span id="chartLegendInfo">Donchian 30 High: -- | Low: -- | 1D EMA50: -- | ATR(14): --</span>
+          <span id="liqDisclaimer" style="display:none; color:var(--amber); font-weight:700;" data-i18n="liqDisclaimer">⚠️ Liquidation Zones are Estimated (Math), not exchange heatmap data.</span>
+        </div>
+      </div>
+
+      <!-- LIVE ENTRY CHECKLIST & DECISION CARD -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🎯 <span data-i18n="decisionTitle">Live Entry Decision</span></div>
+            <div class="card-sub" id="lastClosedBarTime">--</div>
+          </div>
+          <span class="badge badge-blue" data-i18n="closedOnly">Closed 4H Only</span>
+        </div>
+
+        <div id="signalBanner" class="signal-banner signal-wait">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span id="signalTitle" class="signal-title">WAIT</span>
+            <span id="signalScoreBadge" class="badge badge-muted">0 / 4</span>
+          </div>
+          <div id="signalDistances" style="font-size:12px; color:var(--text-muted);">--</div>
+        </div>
+
+        <div class="checklist">
+          <div class="check-item">
+            <div class="check-left"><span id="chkDonchianIcon">⬜️</span> <span data-i18n="chkDonchian">Donchian 30 Breakout (4H Close)</span></div>
+            <div id="chkDonchianVal" class="check-right">--</div>
+          </div>
+          <div class="check-item">
+            <div class="check-left"><span id="chkEmaIcon">⬜️</span> <span data-i18n="chkEma">1D EMA50 Macro Trend Alignment</span></div>
+            <div id="chkEmaVal" class="check-right">--</div>
+          </div>
+          <div class="check-item">
+            <div class="check-left"><span id="chkDeltaIcon">⬜️</span> <span data-i18n="chkDelta">4H Spot Taker Delta Confirmation</span></div>
+            <div id="chkDeltaVal" class="check-right">--</div>
+          </div>
+          <div class="check-item">
+            <div class="check-left">
+              <span id="chkNewsIcon">✅</span>
+              <span data-i18n="chkNews">News Guard Clear (CPI / FOMC / NFP)</span>
+            </div>
+            <button id="newsGuardBtn" class="btn btn-sm" data-i18n="newsClearBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="metric-box">
+            <span class="metric-label" data-i18n="entryLevel">Entry Level</span>
+            <span id="sigEntry" class="metric-val">--</span>
+            <span id="sigEntrySub" class="metric-sub">--</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label" data-i18n="initSl">Initial SL (2.0×ATR)</span>
+            <span id="sigInitSl" class="metric-val text-red">--</span>
+            <span id="sigInitSlPct" class="metric-sub">min 1.2%</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label" data-i18n="trailRule">Trailing Stop</span>
+            <span id="sigTrailDist" class="metric-val text-amber">3.0×ATR</span>
+            <span class="metric-sub" data-i18n="noTpCap">Unlimited TP</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTITUTIONAL ORDER FLOW CONTEXT (OBSERVER-ONLY) -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🏛️ <span data-i18n="ofTitle">Institutional Order Flow Context</span></div>
+          <div class="card-sub" data-i18n="ofSub">Observer-Only Panel — Provides market context; does NOT override the 3 core Quant Donchian rules.</div>
+        </div>
+        <span class="badge badge-muted" data-i18n="observerOnly">Observer Only</span>
+      </div>
+
+      <div class="grid-5">
+        <div class="metric-box">
+          <span class="metric-label" data-i18n="cbPremium">Coinbase Premium</span>
+          <span id="ofCbPct" class="metric-val">--%</span>
+          <span id="ofCbUsd" class="metric-sub">$-- (±0.02% thresh)</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label" data-i18n="spotDelta">4H Spot Taker Delta</span>
+          <span id="ofDelta" class="metric-val">--</span>
+          <span id="ofDeltaSub" class="metric-sub" data-i18n="lastClosed4h">Last closed 4H</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label" data-i18n="fundingRate">Funding Rate</span>
+          <span id="ofFunding" class="metric-val">--%</span>
+          <span id="ofFundingSrc" class="metric-sub">--</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label" data-i18n="oiRegime">4H OI Regime / Squeeze</span>
+          <span id="ofOiRegime" class="metric-val">--</span>
+          <span id="ofOiChg" class="metric-sub">--</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label" data-i18n="multiOb">Multi-Ex Order Book Bid %</span>
+          <span id="ofObBid" class="metric-val">--%</span>
+          <span id="ofObSrc" class="metric-sub">Binance + Coinbase</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCIENTIFIC 1Y / 2Y / 3Y BACKTEST ENGINE -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🔬 <span data-i18n="btTitle">Scientific Multi-Year Backtest Engine (Zero-Lookahead)</span></div>
+          <div class="card-sub" data-i18n="btSub">Paginated Binance Vision 4H/1D • Next-Bar Open Entry • SL-First • 0.10% Fee + 0.005%/4H Funding • 1% Risk Compounding</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="seg-group" id="btPeriodGroup">
+            <button class="seg-btn" data-days="365">1Y (365d)</button>
+            <button class="seg-btn active" data-days="730">2Y (730d)</button>
+            <button class="seg-btn" data-days="1095">3Y (1095d)</button>
+          </div>
+          <button id="runBtBtn" class="btn btn-green">▶ <span data-i18n="runBt">Run Backtest</span></button>
+        </div>
+      </div>
+
+      <div id="btProgressWrap" style="display:none; flex-direction:column; gap:6px;">
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted);">
+          <span id="btProgressText">Fetching historical candles...</span>
+          <span id="btProgressPct">0%</span>
+        </div>
+        <div class="progress-track"><div id="btProgressFill" class="progress-fill"></div></div>
+      </div>
+
+      <!-- Summary KPIs -->
+      <div class="grid-kpi">
+        <div class="metric-box"><span class="metric-label" data-i18n="btTrades">Total Trades</span><span id="btKpiTrades" class="metric-val">--</span></div>
+        <div class="metric-box"><span class="metric-label" data-i18n="btWr">Win Rate</span><span id="btKpiWr" class="metric-val">--%</span></div>
+        <div class="metric-box"><span class="metric-label" data-i18n="btPf">Profit Factor</span><span id="btKpiPf" class="metric-val">--</span></div>
+        <div class="metric-box"><span class="metric-label" data-i18n="btRet">Net Return</span><span id="btKpiRet" class="metric-val">--%</span></div>
+        <div class="metric-box"><span class="metric-label" data-i18n="btNetR">Net R</span><span id="btKpiNetR" class="metric-val">--R</span></div>
+        <div class="metric-box"><span class="metric-label" data-i18n="btDd">Max Drawdown</span><span id="btKpiDd" class="metric-val text-red">--%</span></div>
+        <div class="metric-box"><span class="metric-label" data-i18n="btLs">Max Losing Streak</span><span id="btKpiLs" class="metric-val text-amber">--</span></div>
+      </div>
+
+      <!-- Two-Half Out-of-Sample Split + Equity Curve -->
+      <div class="grid-2">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <strong style="font-size:12px;" data-i18n="oosTitle">Two-Half Out-of-Sample Validation</strong>
+            <span id="oosBadge" class="badge badge-muted">--</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thSegment">Segment</th>
+                  <th data-i18n="thTrades">Trades</th>
+                  <th data-i18n="thWr">Win Rate</th>
+                  <th data-i18n="thPf">Profit Factor</th>
+                  <th data-i18n="thRet">Net Return</th>
+                </tr>
+              </thead>
+              <tbody id="oosTableBody">
+                <tr><td colspan="5" class="text-muted" data-i18n="btEmpty">Click "Run Backtest" to evaluate historical performance.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <strong style="font-size:12px;" data-i18n="equityTitle">Compounding Equity Curve (1% Risk / Trade)</strong>
+          <div class="canvas-wrap">
+            <canvas id="equityCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Last 15 Backtest Trades -->
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <strong style="font-size:12px;" data-i18n="btLast15">Last 15 Backtest Trades</strong>
+        <div class="table-wrap" style="max-height:240px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="thDir">Dir</th>
+                <th data-i18n="thEntryTime">Entry (Open)</th>
+                <th data-i18n="thEntryPx">Entry $</th>
+                <th data-i18n="thExitPx">Exit $</th>
+                <th data-i18n="thBars">4H Bars</th>
+                <th data-i18n="thNetR">Net R</th>
+                <th data-i18n="thReason">Exit</th>
+              </tr>
+            </thead>
+            <tbody id="btTradesBody">
+              <tr><td colspan="8" class="text-muted" data-i18n="btEmpty">Click "Run Backtest" to evaluate historical performance.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RISK CALCULATOR & 30-TRADE DEMO JOURNAL -->
+    <section class="grid-2">
+      <!-- RISK & POSITION SIZE CALCULATOR -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🧮 <span data-i18n="calcTitle">Risk & Position Size Calculator</span></div>
+            <div class="card-sub"><span data-i18n="calcWrLabel">Latest Backtest Win Rate:</span> <strong id="calcBtWr" class="text-blue">--</strong></div>
+          </div>
+          <button id="copyPlanBtn" class="btn btn-sm btn-primary">📋 <span data-i18n="copyPlan">Copy Trade Plan</span></button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="calcBalance" data-i18n="accBalance">Account Balance ($)</label>
+            <input type="number" id="calcBalance" value="10000" min="10" step="100" />
+          </div>
+          <div class="field">
+            <label for="calcRiskPct" data-i18n="riskPct">Risk % per Trade</label>
+            <input type="number" id="calcRiskPct" value="1.0" min="0.1" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="calcLev" data-i18n="leverage">Leverage (1x – 20x)</label>
+            <input type="number" id="calcLev" value="3" min="1" max="20" step="1" />
+          </div>
+          <div class="field">
+            <label for="calcDir" data-i18n="direction">Direction</label>
+            <select id="calcDir">
+              <option value="LONG">LONG</option>
+              <option value="SHORT">SHORT</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="riskHighWarn" class="alert-box alert-danger" data-i18n="riskHighWarn">
+          ⚠️ WARNING: Risk exceeds 2.0% per trade! Trend-following strategies experience 4–6 consecutive losses; keep risk ≤ 1.0%.
+        </div>
+
+        <div id="liqWarnBox" class="alert-box alert-danger" data-i18n="liqWarn">
+          🚨 LIQUIDATION WARNING: Estimated liquidation price is CLOSER than your Initial SL! Lower your leverage immediately.
+        </div>
+
+        <div class="grid-kpi">
+          <div class="metric-box">
+            <span class="metric-label" data-i18n="posSizeUsdt">Position Size (USDT)</span>
+            <span id="outPosUsdt" class="metric-val">$--</span>
+            <span id="outPosBtc" class="metric-sub">-- BTC</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label" data-i18n="riskAmount">Risk Amount ($)</span>
+            <span id="outRiskUsd" class="metric-val text-amber">$--</span>
+            <span id="outSlDist" class="metric-sub">SL: --%</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label" data-i18n="estLiqPx">Est. Liquidation Price</span>
+            <span id="outLiqPx" class="metric-val">--</span>
+            <span id="outMarginReq" class="metric-sub">Margin: $--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 30-TRADE DEMO VALIDATION JOURNAL -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📓 <span data-i18n="demoTitle">30-Trade Demo Validation Journal</span></div>
+            <div class="card-sub" id="demoProgressLabel">0 / 30 Demo Trades Completed</div>
+          </div>
+          <button id="resetJournalBtn" class="btn btn-sm btn-red" data-i18n="resetJournal">Reset Journal</button>
+        </div>
+
+        <div class="progress-track">
+          <div id="demoProgressFill" class="progress-fill"></div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="openDemoLongBtn" class="btn btn-green" style="flex:1;">▲ <span data-i18n="openDemoLong">Open Demo LONG</span></button>
+          <button id="openDemoShortBtn" class="btn btn-red" style="flex:1;">▼ <span data-i18n="openDemoShort">Open Demo SHORT</span></button>
+        </div>
+
+        <!-- Active Demo Trade Card -->
+        <div id="activeDemoCard" style="display:none; background:var(--bg-card-2); border:1px solid var(--blue); border-radius:var(--radius-sm); padding:12px; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong id="activeDemoTitle" style="font-size:13px;">ACTIVE LONG</strong>
+            <span id="activeDemoPnl" class="badge badge-blue">0.00R ($0.00)</span>
+          </div>
+          <div class="grid-3">
+            <div class="metric-box"><span class="metric-label" data-i18n="entryLevel">Entry</span><span id="demoActEntry" class="metric-val">--</span></div>
+            <div class="metric-box"><span class="metric-label" data-i18n="initSl">Initial SL</span><span id="demoActInitSl" class="metric-val text-red">--</span></div>
+            <div class="metric-box"><span class="metric-label" data-i18n="activeTrailSl">Active Trail SL</span><span id="demoActTrailSl" class="metric-val text-amber">--</span></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="updateTrailBtn" class="btn btn-sm btn-amber" style="flex:1;" data-i18n="updateTrail">Update Trail SL</button>
+            <button id="closeAtSlBtn" class="btn btn-sm btn-red" style="flex:1;" data-i18n="closeAtSl">Close at Active SL</button>
+            <button id="closeAtMktBtn" class="btn btn-sm btn-primary" style="flex:1;" data-i18n="closeAtMkt">Close at Market</button>
+          </div>
+        </div>
+
+        <!-- Demo Stats -->
+        <div class="grid-5" style="grid-template-columns: repeat(5, minmax(0, 1fr));">
+          <div class="metric-box"><span class="metric-label" data-i18n="statWins">Wins</span><span id="demoWins" class="metric-val text-green">0</span></div>
+          <div class="metric-box"><span class="metric-label" data-i18n="statBe">BE</span><span id="demoBe" class="metric-val">0</span></div>
+          <div class="metric-box"><span class="metric-label" data-i18n="statLosses">Losses</span><span id="demoLosses" class="metric-val text-red">0</span></div>
+          <div class="metric-box"><span class="metric-label" data-i18n="thWr">Win Rate</span><span id="demoWr" class="metric-val">0%</span></div>
+          <div class="metric-box"><span class="metric-label" data-i18n="btNetR">Net R</span><span id="demoNetR" class="metric-val">0.00R</span></div>
+        </div>
+
+        <!-- Closed Demo Trades Table -->
+        <div class="table-wrap" style="max-height:200px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="thDir">Dir</th>
+                <th data-i18n="thEntryPx">Entry</th>
+                <th data-i18n="thExitPx">Exit</th>
+                <th data-i18n="thNetR">Net R</th>
+                <th data-i18n="thReason">Exit</th>
+              </tr>
+            </thead>
+            <tbody id="demoHistoryBody">
+              <tr><td colspan="6" class="text-muted" data-i18n="noDemoTrades">No closed demo trades yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="font-size:15px; font-weight:800;" data-i18n="resetModalTitle">Reset Demo Journal?</div>
+      <div style="font-size:12px; color:var(--text-muted);" data-i18n="resetModalBody">
+        This will permanently delete all active and closed demo trades from local storage.
+      </div>
+      <div class="modal-actions">
+        <button id="cancelResetBtn" class="btn" data-i18n="cancel">Cancel</button>
+        <button id="confirmResetBtn" class="btn btn-red" data-i18n="confirmReset">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. I18N DICTIONARY (ENGLISH, CENTRAL KURDISH SORANI, ARABIC)
+    // =========================================================================
+    const I18N = {
+      en: {
+        appTitle: "BTC Institutional Terminal Pro v8.0",
+        appSub: "Quant Donchian 4H Final Edition • Zero-Lookahead",
+        modeLive: "LIVE",
+        modeSim: "SIMULATION",
+        erbil: "Erbil",
+        refresh: "Refresh",
+        chartTitle: "4H Quant Donchian Chart",
+        chartSub: "Donchian 30 (Green/Red) • 1D EMA50 (Amber) • Closed-Candle Engine",
+        previewBreakout: "Preview Breakout Levels",
+        estLiqZones: "Est. Liq Zones (25x/50x/100x)",
+        resetZoom: "Reset Zoom",
+        liqDisclaimer: "⚠️ Liquidation Zones are Estimated (Math), not exchange heatmap data.",
+        decisionTitle: "Live Entry Decision",
+        closedOnly: "Closed 4H Only",
+        chkDonchian: "Donchian 30 Breakout (4H Close)",
+        chkEma: "1D EMA50 Macro Trend Alignment",
+        chkDelta: "4H Spot Taker Delta Confirmation",
+        chkNews: "News Guard Clear (CPI / FOMC / NFP)",
+        newsClearBtn: "Clear",
+        newsLockedBtn: "LOCKED",
+        entryLevel: "Entry Level",
+        initSl: "Initial SL (2.0×ATR)",
+        trailRule: "Trailing Stop",
+        noTpCap: "Unlimited TP",
+        ofTitle: "Institutional Order Flow Context",
+        ofSub: "Observer-Only Panel — Provides market context; does NOT override the 3 core Quant Donchian rules.",
+        observerOnly: "Observer Only",
+        cbPremium: "Coinbase Premium",
+        spotDelta: "4H Spot Taker Delta",
+        lastClosed4h: "Last closed 4H",
+        fundingRate: "Funding Rate",
+        oiRegime: "4H OI Regime / Squeeze",
+        multiOb: "Multi-Ex Order Book Bid %",
+        btTitle: "Scientific Multi-Year Backtest Engine (Zero-Lookahead)",
+        btSub: "Paginated Binance Vision 4H/1D • Next-Bar Open Entry • SL-First • 0.10% Fee + 0.005%/4H Funding • 1% Risk Compounding",
+        runBt: "Run Backtest",
+        btTrades: "Total Trades",
+        btWr: "Win Rate",
+        btPf: "Profit Factor",
+        btRet: "Net Return",
+        btNetR: "Net R",
+        btDd: "Max Drawdown",
+        btLs: "Max Losing Streak",
+        oosTitle: "Two-Half Out-of-Sample Validation",
+        thSegment: "Segment",
+        thTrades: "Trades",
+        thWr: "Win Rate",
+        thPf: "Profit Factor",
+        thRet: "Net Return",
+        btEmpty: 'Click "Run Backtest" to evaluate historical performance.',
+        equityTitle: "Compounding Equity Curve (1% Risk / Trade)",
+        btLast15: "Last 15 Backtest Trades",
+        thDir: "Dir",
+        thEntryTime: "Entry (Open)",
+        thEntryPx: "Entry $",
+        thExitPx: "Exit $",
+        thBars: "4H Bars",
+        thNetR: "Net R",
+        thReason: "Exit",
+        calcTitle: "Risk & Position Size Calculator",
+        calcWrLabel: "Latest Backtest Win Rate:",
+        copyPlan: "Copy Trade Plan",
+        accBalance: "Account Balance ($)",
+        riskPct: "Risk % per Trade",
+        leverage: "Leverage (1x – 20x)",
+        direction: "Direction",
+        riskHighWarn: "⚠️ WARNING: Risk exceeds 2.0% per trade! Trend-following strategies experience 4–6 consecutive losses; keep risk ≤ 1.0%.",
+        liqWarn: "🚨 LIQUIDATION WARNING: Estimated liquidation price is CLOSER than your Initial SL! Lower your leverage immediately.",
+        posSizeUsdt: "Position Size (USDT)",
+        riskAmount: "Risk Amount ($)",
+        estLiqPx: "Est. Liquidation Price",
+        demoTitle: "30-Trade Demo Validation Journal",
+        resetJournal: "Reset Journal",
+        openDemoLong: "Open Demo LONG",
+        openDemoShort: "Open Demo SHORT",
+        activeTrailSl: "Active Trail SL",
+        updateTrail: "Update Trail SL",
+        closeAtSl: "Close at Active SL",
+        closeAtMkt: "Close at Market",
+        statWins: "Wins",
+        statBe: "BE",
+        statLosses: "Losses",
+        noDemoTrades: "No closed demo trades yet.",
+        resetModalTitle: "Reset Demo Journal?",
+        resetModalBody: "This will permanently delete all active and closed demo trades from local storage.",
+        cancel: "Cancel",
+        confirmReset: "Yes, Reset",
+        sigLong: "LONG BREAKOUT",
+        sigShort: "SHORT BREAKOUT",
+        sigWait: "WAIT",
+        half1: "Half 1 (In-Sample)",
+        half2: "Half 2 (Out-of-Sample)",
+        passBoth: "✓ PASS (Both Halves Profitable)",
+        failSplit: "✕ FAIL (Inconsistent Halves)",
+        estLiqTag: "Est. (Math)",
+        copiedMsg: "Trade plan copied to clipboard!",
+        dupDemoMsg: "A demo trade was already opened on this 4H candle!",
+        activeDemoExists: "Close the current active demo trade first!",
+        trailUpdated: "Trailing SL updated!",
+        trailNoMove: "Trailing SL already tighter or unchanged.",
+        demoCompleted: "Demo Trades Completed"
+      },
+      ku: {
+        appTitle: "تێرمیناڵی دامەزراوەیی بیتکۆین Pro v8.0",
+        appSub: "وەشانی کۆتایی Quant Donchian 4H • بێ Lookahead",
+        modeLive: "ڕاستەوخۆ",
+        modeSim: "تاقیکاری",
+        erbil: "هەولێر",
+        refresh: "نوێکردنەوە",
+        chartTitle: "چارتی 4H Quant Donchian",
+        chartSub: "Donchian 30 (سەوز/سوور) • 1D EMA50 (زەرد) • تەنها مۆمی داخراو",
+        previewBreakout: "پیشاندانی ئاستی شکاندن",
+        estLiqZones: "ناوچەی لیکویدەیشنی خەمڵێنراو",
+        resetZoom: "ڕێکخستنەوەی زووم",
+        liqDisclaimer: "⚠️ ناوچەکانی لیکویدەیشن تەنها خەمڵێنراون (بیرکاری)، داتای ڕاستەوخۆی بۆرسە نین.",
+        decisionTitle: "بڕیاری چوونەژوورەوەی ڕاستەوخۆ",
+        closedOnly: "تەنها مۆمی داخراوی 4H",
+        chkDonchian: "شکاندنی کەناڵی Donchian 30 (داخستنی 4H)",
+        chkEma: "هاوئاراستەبوون لەگەڵ ترێندی 1D EMA50",
+        chkDelta: "تەئکیدی 4H Spot Taker Delta",
+        chkNews: "قوفڵی هەواڵ پاکە (CPI / FOMC / NFP)",
+        newsClearBtn: "پاکە",
+        newsLockedBtn: "قوفڵکراوە",
+        entryLevel: "نرخی چوونەژوورەوە",
+        initSl: "ستۆپی سەرەتایی (2.0×ATR)",
+        trailRule: "ستۆپی جوڵاو (Trail)",
+        noTpCap: "بێ سەقفی قازانج",
+        ofTitle: "چاودێریی Order Flowـی دامەزراوەیی",
+        ofSub: "تەنها بۆ چاودێری — زانیاری زیادە دەدات و ٣ مەرجە سەرەکییەکەی Donchian ناگۆڕێت.",
+        observerOnly: "تەنها چاودێر",
+        cbPremium: "کۆینبەیس پریمیەم",
+        spotDelta: "دێڵتای سپۆتی 4H",
+        lastClosed4h: "دوایین مۆمی داخراوی 4H",
+        fundingRate: "ڕێژەی Funding",
+        oiRegime: "دۆخی 4H OI / Squeeze",
+        multiOb: "کڕیارانی ئۆردەربووک %",
+        btTitle: "بزوێنەری تاقیکردنەوەی زانستیی فرە-ساڵ (بێ Lookahead)",
+        btSub: "داتای Binance Vision • چوونەژوورەوە لە Openـی مۆمی دواتر • SL-First • عموولەی 0.10% + Funding • ڕیسکی 1%",
+        runBt: "دەستپێکردنی Backtest",
+        btTrades: "کۆی مامەڵەکان",
+        btWr: "ڕێژەی بردنەوە",
+        btPf: "Profit Factor",
+        btRet: "کۆی قازانج %",
+        btNetR: "کۆی R",
+        btDd: "زۆرترین دابەزین",
+        btLs: "زۆرترین دۆڕانی یەک لەدوای یەک",
+        oosTitle: "پشکنینی دوو نیوەی مێژوویی (In-Sample / Out-of-Sample)",
+        thSegment: "بەش",
+        thTrades: "مامەڵە",
+        thWr: "بردنەوە %",
+        thPf: "PF",
+        thRet: "قازانج %",
+        btEmpty: 'دوگمەی "دەستپێکردنی Backtest" دابگرە بۆ بینینی ئەنجامی مێژوویی.',
+        equityTitle: "کێرڤی گەشەی سەرمایە (ڕیسکی 1% بۆ هەر مامەڵەیەک)",
+        btLast15: "دوایین ١٥ مامەڵەی Backtest",
+        thDir: "ئاراستە",
+        thEntryTime: "کاتی چوونەژوورەوە",
+        thEntryPx: "نرخی چوون $",
+        thExitPx: "نرخی دەرچوون $",
+        thBars: "مۆمی 4H",
+        thNetR: "ئەنجام R",
+        thReason: "دەرچوون",
+        calcTitle: "بژمێری ڕیسک و قەبارەی مامەڵە",
+        calcWrLabel: "ڕێژەی بردنەوەی دوایین Backtest:",
+        copyPlan: "کۆپیکردنی پلان",
+        accBalance: "سەرمایەی هەژمار ($)",
+        riskPct: "ڕێژەی ڕیسک %",
+        leverage: "لێڤەرێج (1x – 20x)",
+        direction: "ئاراستە",
+        riskHighWarn: "⚠️ ئاگاداری: ڕیسکەکەت لە 2.0% زیاترە! لەم ستراتیژییەدا 4–6 ستۆپ لۆسی لەسەریەک ئاساییە؛ ڕیسک لە 1.0% بهێڵەرەوە.",
+        liqWarn: "🚨 ئاگاداری لیکویدەیشن: نرخی لیکویدەیشن لە ستۆپ لۆسەکەت نزیکترە! دەستبەجێ لێڤەرێج کەم بکەرەوە.",
+        posSizeUsdt: "قەبارەی مامەڵە (USDT)",
+        riskAmount: "بڕی ڕیسک ($)",
+        estLiqPx: "نرخی لیکویدەیشنی خەمڵێنراو",
+        demoTitle: "تۆمارکەری ٣٠ مامەڵەی دێمۆ (Paper Trading)",
+        resetJournal: "سڕینەوەی تۆمار",
+        openDemoLong: "کردنەوەی دێمۆی LONG",
+        openDemoShort: "کردنەوەی دێمۆی SHORT",
+        activeTrailSl: "ستۆپی جوڵاوی چالاک",
+        updateTrail: "نوێکردنەوەی Trail SL",
+        closeAtSl: "داخستن لە Active SL",
+        closeAtMkt: "داخستن بە نرخی بازاڕ",
+        statWins: "بردنەوە",
+        statBe: "یەکسان",
+        statLosses: "دۆڕان",
+        noDemoTrades: "هێشتا هیچ مامەڵەیەکی دێمۆ دانەخراوە.",
+        resetModalTitle: "تۆماری دێمۆ بسڕێتەوە؟",
+        resetModalBody: "هەموو مامەڵە چالاک و داخراوەکانی دێمۆ بە تەواوی دەسڕێنەوە.",
+        cancel: "پاشگەزبوونەوە",
+        confirmReset: "بەڵێ، بیسڕەوە",
+        sigLong: "شکاندنی LONG",
+        sigShort: "شکاندنی SHORT",
+        sigWait: "چاوەڕوانی (WAIT)",
+        half1: "نیوەی یەکەم (In-Sample)",
+        half2: "نیوەی دووەم (Out-of-Sample)",
+        passBoth: "✓ سەرکەوتوو (هەردوو نیوە قازانجدارن)",
+        failSplit: "✕ دەرنەچوو (نیوەکان جێگیر نین)",
+        estLiqTag: "خەمڵێنراو",
+        copiedMsg: "پلانی مامەڵە کۆپی کرا!",
+        dupDemoMsg: "لەسەر ئەم مۆمەی 4H پێشتر مامەڵەی دێمۆ کراوەتەوە!",
+        activeDemoExists: "سەرەتا مامەڵە دێمۆ چالاکەکە دابخە!",
+        trailUpdated: "ستۆپی جوڵاو (Trail SL) نوێ کرایەوە!",
+        trailNoMove: "ستۆپی جوڵاو پێشتر باشترە یان نەگۆڕاوە.",
+        demoCompleted: "مامەڵەی دێمۆ تەواوبووە"
+      },
+      ar: {
+        appTitle: "محطة بيتكوين المؤسسية Pro v8.0",
+        appSub: "إصدار Quant Donchian 4H النهائي • بدون Lookahead",
+        modeLive: "مباشر",
+        modeSim: "محاكاة",
+        erbil: "أربيل",
+        refresh: "تحديث",
+        chartTitle: "مخطط 4H Quant Donchian",
+        chartSub: "Donchian 30 (أخضر/أحمر) • 1D EMA50 (أصفر) • شموع مغلقة فقط",
+        previewBreakout: "معاينة مستويات الاختراق",
+        estLiqZones: "مناطق التصفية التقديرية",
+        resetZoom: "إعادة التكبير",
+        liqDisclaimer: "⚠️ مناطق التصفية تقديرية (رياضية) وليست بيانات حقيقية من المنصات.",
+        decisionTitle: "قرار الدخول المباشر",
+        closedOnly: "شموع 4H المغلقة فقط",
+        chkDonchian: "اختراق قناة Donchian 30 (إغلاق 4H)",
+        chkEma: "توافق الاتجاه العام 1D EMA50",
+        chkDelta: "تأكيد 4H Spot Taker Delta",
+        chkNews: "قفل الأخبار آمن (CPI / FOMC / NFP)",
+        newsClearBtn: "آمن",
+        newsLockedBtn: "مقفل",
+        entryLevel: "سعر الدخول",
+        initSl: "الوقف الأولي (2.0×ATR)",
+        trailRule: "الوقف المتحرك",
+        noTpCap: "ربح غير محدود",
+        ofTitle: "سياق تدفق الأوامر المؤسسي",
+        ofSub: "للمراقبة فقط — يعطي سياق السوق ولا يتجاوز القواعد الثلاث الأساسية.",
+        observerOnly: "مراقبة فقط",
+        cbPremium: "علاوة كوينبيس",
+        spotDelta: "دلتا السبوت 4H",
+        lastClosed4h: "آخر شمعة 4H مغلقة",
+        fundingRate: "معدل التمويل",
+        oiRegime: "نظام OI 4H / Squeeze",
+        multiOb: "نسبة الشراء في دفتر الأوامر %",
+        btTitle: "محرك الاختبار التاريخي العلمي (بدون Lookahead)",
+        btSub: "بيانات Binance Vision • دخول على افتتاح الشمعة التالية • SL أولاً • عمولة 0.10% + تمويل • مخاطرة 1%",
+        runBt: "تشغيل الاختبار",
+        btTrades: "إجمالي الصفقات",
+        btWr: "نسبة النجاح",
+        btPf: "عامل الربح",
+        btRet: "صافي العائد",
+        btNetR: "صافي R",
+        btDd: "أقصى تراجع",
+        btLs: "أطول سلسلة خسائر",
+        oosTitle: "اختبار النصفين (In-Sample / Out-of-Sample)",
+        thSegment: "القسم",
+        thTrades: "الصفقات",
+        thWr: "النجاح %",
+        thPf: "عامل الربح",
+        thRet: "العائد %",
+        btEmpty: 'اضغط "تشغيل الاختبار" لتقييم الأداء التاريخي.',
+        equityTitle: "منحنى نمو رأس المال (مخاطرة 1% لكل صفقة)",
+        btLast15: "آخر 15 صفقة في الاختبار",
+        thDir: "الاتجاه",
+        thEntryTime: "وقت الدخول",
+        thEntryPx: "الدخول $",
+        thExitPx: "الخروج $",
+        thBars: "شموع 4H",
+        thNetR: "صافي R",
+        thReason: "الخروج",
+        calcTitle: "حاسبة المخاطرة وحجم الصفقة",
+        calcWrLabel: "نسبة نجاح آخر اختبار:",
+        copyPlan: "نسخ خطة التداول",
+        accBalance: "رصيد الحساب ($)",
+        riskPct: "نسبة المخاطرة %",
+        leverage: "الرافعة المالية (1x – 20x)",
+        direction: "الاتجاه",
+        riskHighWarn: "⚠️ تحذير: المخاطرة تتجاوز 2.0%! استراتيجيات الاتجاه تمر بـ 4–6 خسائر متتالية؛ حافظ على ≤ 1.0%.",
+        liqWarn: "🚨 تحذير تصفية: سعر التصفية أقرب من الوقف الأولي! خفض الرافعة فوراً.",
+        posSizeUsdt: "حجم الصفقة (USDT)",
+        riskAmount: "مبلغ المخاطرة ($)",
+        estLiqPx: "سعر التصفية التقديري",
+        demoTitle: "سجل التحقق التجريبي (30 صفقة ديمو)",
+        resetJournal: "مسح السجل",
+        openDemoLong: "فتح ديمو LONG",
+        openDemoShort: "فتح ديمو SHORT",
+        activeTrailSl: "الوقف المتحرك النشط",
+        updateTrail: "تحديث الوقف المتحرك",
+        closeAtSl: "إغلاق عند الوقف النشط",
+        closeAtMkt: "إغلاق بسعر السوق",
+        statWins: "ربح",
+        statBe: "تعادل",
+        statLosses: "خسارة",
+        noDemoTrades: "لا توجد صفقات تجريبية مغلقة بعد.",
+        resetModalTitle: "مسح السجل التجريبي؟",
+        resetModalBody: "سيتم حذف جميع الصفقات التجريبية النشطة والمغلقة نهائياً.",
+        cancel: "إلغاء",
+        confirmReset: "نعم، امسح",
+        sigLong: "اختراق LONG",
+        sigShort: "اختراق SHORT",
+        sigWait: "انتظار (WAIT)",
+        half1: "النصف الأول (In-Sample)",
+        half2: "النصف الثاني (Out-of-Sample)",
+        passBoth: "✓ ناجح (كلا النصفين رابحان)",
+        failSplit: "✕ فشل (أداء غير متسق)",
+        estLiqTag: "تقديري",
+        copiedMsg: "تم نسخ خطة التداول!",
+        dupDemoMsg: "تم فتح صفقة تجريبية بالفعل على هذه الشمعة!",
+        activeDemoExists: "أغلق الصفقة التجريبية النشطة أولاً!",
+        trailUpdated: "تم تحديث الوقف المتحرك!",
+        trailNoMove: "الوقف المتحرك محدث بالفعل.",
+        demoCompleted: "صفقة تجريبية مكتملة"
+      }
+    };
+
+    // =========================================================================
+    // 2. GLOBAL STATE
+    // =========================================================================
+    const STATE = {
+      lang: 'en',
+      theme: 'dark',
+      isSim: false,
+      newsLocked: false,
+      livePrice: 0,
+      price24hPct: 0,
+      candles4h: [],
+      candles1d: [],
+      signal: null,
+      btDays: 730,
+      btResult: null,
+      firstFit: true,
+      chart: null,
+      candleSeries: null,
+      donchHiSeries: null,
+      donchLoSeries: null,
+      ema1dSeries: null,
+      priceLines: [],
+      journal: { active: null, closed: [], lastOpenedBarTime: 0 }
+    };
+
+    const JOURNAL_KEY = 'btc_v8_demo_journal';
+
+    // =========================================================================
+    // 3. HELPERS & MATH
+    // =========================================================================
+    function t(key) {
+      return (I18N[STATE.lang] && I18N[STATE.lang][key]) || I18N.en[key] || key;
+    }
+
+    function fmtUsd(val, dec = 1) {
+      if (val === null || val === undefined || isNaN(val)) return '--';
+      return '$' + Number(val).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function fmtCompactUsd(val) {
+      if (val === null || val === undefined || isNaN(val)) return '--';
+      const abs = Math.abs(val);
+      const sign = val >= 0 ? '+' : '-';
+      if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
+      if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(1)}K`;
+      return `${sign}$${abs.toFixed(0)}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function calcEMA(values, period) {
+      const out = new Array(values.length).fill(null);
+      if (values.length < period) return out;
+      let sum = 0;
+      for (let i = 0; i < period; i++) sum += values[i];
+      let ema = sum / period;
+      out[period - 1] = ema;
+      const k = 2 / (period + 1);
+      for (let i = period; i < values.length; i++) {
+        ema = values[i] * k + ema * (1 - k);
+        out[i] = ema;
+      }
+      return out;
+    }
+
+    function calcATRWilder(candles, period = 14) {
+      const n = candles.length;
+      const atr = new Array(n).fill(null);
+      if (n <= period) return atr;
+      const tr = new Array(n).fill(0);
+      tr[0] = candles[0].h - candles[0].l;
+      for (let i = 1; i < n; i++) {
+        const hl = candles[i].h - candles[i].l;
+        const hc = Math.abs(candles[i].h - candles[i - 1].c);
+        const lc = Math.abs(candles[i].l - candles[i - 1].c);
+        tr[i] = Math.max(hl, hc, lc);
+      }
+      let sum = 0;
+      for (let i = 1; i <= period; i++) sum += tr[i];
+      let prev = sum / period;
+      atr[period] = prev;
+      for (let i = period + 1; i < n; i++) {
+        prev = (prev * (period - 1) + tr[i]) / period;
+        atr[i] = prev;
+      }
+      return atr;
+    }
+
+    function mapBinanceKline(k) {
+      const quoteVol = parseFloat(k[7]);
+      const takerBuyQuote = parseFloat(k[10]);
+      return {
+        t: Math.floor(k[0] / 1000), // open time in seconds
+        closeTime: Math.floor(k[6] / 1000),
+        o: parseFloat(k[1]),
+        h: parseFloat(k[2]),
+        l: parseFloat(k[3]),
+        c: parseFloat(k[4]),
+        v: parseFloat(k[5]),
+        qv: quoteVol,
+        tbqv: takerBuyQuote,
+        delta: 2 * takerBuyQuote - quoteVol
+      };
+    }
+
+    function generateSyntheticCandles(count, intervalSec, startPrice = 82000) {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const endAligned = nowSec - (nowSec % intervalSec);
+      const arr = [];
+      let p = startPrice;
+      let drift = 0.0002;
+      for (let i = count - 1; i >= 0; i--) {
+        const tSec = endAligned - i * intervalSec;
+        if (i % 90 === 0) drift = (Math.random() - 0.48) * 0.0012;
+        const vol = intervalSec >= 86400 ? 0.025 : 0.011;
+        const chg = drift + (Math.random() - 0.5) * vol * 2;
+        const o = p;
+        const c = Math.max(15000, o * (1 + chg));
+        const h = Math.max(o, c) * (1 + Math.random() * vol * 0.6);
+        const l = Math.min(o, c) * (1 - Math.random() * vol * 0.6);
+        const qv = 8e7 + Math.random() * 1.4e8;
+        const buyRatio = c >= o ? 0.52 + Math.random() * 0.12 : 0.36 + Math.random() * 0.12;
+        const tbqv = qv * buyRatio;
+        arr.push({ t: tSec, closeTime: tSec + intervalSec - 1, o, h, l, c, v: qv / c, qv, tbqv, delta: 2 * tbqv - qv });
+        p = c;
+      }
+      return arr;
+    }
+
+    async function fetchKlinesWithFallback(interval, limit, endTimeMs = null) {
+      const qs = `symbol=BTCUSDT&interval=${interval}&limit=${limit}` + (endTimeMs ? `&endTime=${endTimeMs}` : '');
+      const urls = [
+        `https://data-api.binance.vision/api/v3/klines?${qs}`,
+        `https://api.binance.com/api/v3/klines?${qs}`
+      ];
+      for (const u of urls) {
+        try {
+          const res = await fetch(u, { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+              return { ok: true, data: data.map(mapBinanceKline) };
+            }
+          }
+        } catch (_) {}
+      }
+      return { ok: false, data: [] };
+    }
+
+    // =========================================================================
+    // 4. CORE PROVEN STRATEGY ENGINE (QUANT DONCHIAN 4H — ZERO LOOKAHEAD)
+    // =========================================================================
+    function computeLiveStrategy() {
+      const c4 = STATE.candles4h;
+      const c1d = STATE.candles1d;
+      if (c4.length < 40 || c1d.length < 55) return;
+
+      // Strictly closed candles only (ignore forming last bar)
+      const closed4h = c4.slice(0, -1);
+      const closed1d = c1d.slice(0, -1);
+
+      const last4h = closed4h[closed4h.length - 1];
+      const prior30 = closed4h.slice(closed4h.length - 31, closed4h.length - 1);
+      const hi30 = Math.max(...prior30.map(b => b.h));
+      const lo30 = Math.min(...prior30.map(b => b.l));
+
+      const atrArr = calcATRWilder(closed4h, 14);
+      const atr14 = atrArr[atrArr.length - 1] || (last4h.c * 0.015);
+
+      const ema1dArr = calcEMA(closed1d.map(b => b.c), 50);
+      const last1d = closed1d[closed1d.length - 1];
+      const ema50_1d = ema1dArr[ema1dArr.length - 1];
+
+      const isLongBreak = last4h.c > hi30;
+      const isShortBreak = last4h.c < lo30;
+      const macroBull = last1d.c > ema50_1d;
+      const macroBear = last1d.c < ema50_1d;
+      const deltaPos = last4h.delta > 0;
+      const deltaNeg = last4h.delta < 0;
+
+      let dir = 'WAIT';
+      if (isLongBreak && macroBull && deltaPos) dir = 'LONG';
+      else if (isShortBreak && macroBear && deltaNeg) dir = 'SHORT';
+
+      const entryRef = dir === 'WAIT' ? (STATE.livePrice || last4h.c) : last4h.c;
+      const slDist = Math.max(2.0 * atr14, entryRef * 0.012);
+      const trailDist = 3.0 * atr14;
+
+      const initSlLong = entryRef - slDist;
+      const initSlShort = entryRef + slDist;
+
+      STATE.signal = {
+        dir,
+        last4h,
+        hi30,
+        lo30,
+        atr14,
+        ema50_1d,
+        last1dClose: last1d.c,
+        macroBull,
+        macroBear,
+        delta: last4h.delta,
+        isLongBreak,
+        isShortBreak,
+        slDist,
+        trailDist,
+        initSl: dir === 'SHORT' ? initSlShort : initSlLong,
+        initSlLong,
+        initSlShort,
+        entryRef
+      };
+
+      // Auto-sync calculator direction on breakout
+      if (dir === 'LONG' || dir === 'SHORT') {
+        document.getElementById('calcDir').value = dir;
+      }
+
+      renderDecisionCard();
+      renderChartData();
+      updateCalculator();
+      renderActiveDemoCard();
+    }
+
+    function renderDecisionCard() {
+      const s = STATE.signal;
+      if (!s) return;
+
+      const dt = new Date(s.last4h.t * 1000);
+      document.getElementById('lastClosedBarTime').textContent = `4H Bar: ${dt.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+
+      const banner = document.getElementById('signalBanner');
+      const titleEl = document.getElementById('signalTitle');
+      banner.className = 'signal-banner ' + (s.dir === 'LONG' ? 'signal-long' : s.dir === 'SHORT' ? 'signal-short' : 'signal-wait');
+
+      if (s.dir === 'LONG') {
+        titleEl.textContent = '▲ ' + t('sigLong');
+        titleEl.className = 'signal-title text-green';
+      } else if (s.dir === 'SHORT') {
+        titleEl.textContent = '▼ ' + t('sigShort');
+        titleEl.className = 'signal-title text-red';
+      } else {
+        titleEl.textContent = '⏳ ' + t('sigWait');
+        titleEl.className = 'signal-title';
+      }
+
+      const px = STATE.livePrice || s.last4h.c;
+      const distHi = ((s.hi30 - px) / px) * 100;
+      const distLo = ((px - s.lo30) / px) * 100;
+      document.getElementById('signalDistances').textContent =
+        `Donchian Hi: ${fmtUsd(s.hi30)} (${distHi >= 0 ? '+' : ''}${distHi.toFixed(2)}%)  •  Lo: ${fmtUsd(s.lo30)} (-${Math.abs(distLo).toFixed(2)}%)`;
+
+      // Checklist
+      const c1 = s.isLongBreak || s.isShortBreak;
+      const c2 = s.dir === 'LONG' ? s.macroBull : s.dir === 'SHORT' ? s.macroBear : (s.macroBull || s.macroBear);
+      const c3 = s.dir === 'LONG' ? s.delta > 0 : s.dir === 'SHORT' ? s.delta < 0 : false;
+      const c4 = !STATE.newsLocked;
+
+      let score = 0;
+      if (c1) score++;
+      if (s.dir !== 'WAIT' ? c2 : false) score++;
+      if (c3) score++;
+      if (c4) score++;
+      document.getElementById('signalScoreBadge').textContent = `${score} / 4`;
+
+      document.getElementById('chkDonchianIcon').textContent = c1 ? '✅' : '⬜️';
+      document.getElementById('chkDonchianVal').textContent = s.isLongBreak ? 'LONG > Hi30' : s.isShortBreak ? 'SHORT < Lo30' : 'Inside Channel';
+
+      document.getElementById('chkEmaIcon').textContent = (s.dir === 'WAIT' ? true : c2) ? '✅' : '⬜️';
+      document.getElementById('chkEmaVal').textContent = s.macroBull ? `BULL (${fmtUsd(s.ema50_1d, 0)})` : `BEAR (${fmtUsd(s.ema50_1d, 0)})`;
+
+      document.getElementById('chkDeltaIcon').textContent = c3 ? '✅' : '⬜️';
+      document.getElementById('chkDeltaVal').textContent = fmtCompactUsd(s.delta);
+
+      document.getElementById('chkNewsIcon').textContent = c4 ? '✅' : '⬜️';
+      const nBtn = document.getElementById('newsGuardBtn');
+      nBtn.textContent = c4 ? t('newsClearBtn') : t('newsLockedBtn');
+      nBtn.className = 'btn btn-sm ' + (c4 ? 'btn-green' : 'btn-red');
+
+      // Entry / SL / Trail
+      document.getElementById('sigEntry').textContent = fmtUsd(s.entryRef);
+      document.getElementById('sigEntrySub').textContent = s.dir === 'WAIT' ? 'Live Ref' : '4H Close';
+      const slPx = s.dir === 'SHORT' ? s.initSlShort : s.initSlLong;
+      const slPct = (s.slDist / s.entryRef) * 100;
+      document.getElementById('sigInitSl').textContent = fmtUsd(slPx);
+      document.getElementById('sigInitSlPct').textContent = `${slPct.toFixed(2)}% (min 1.2%)`;
+      document.getElementById('sigTrailDist').textContent = fmtUsd(s.trailDist, 0);
+
+      // Update Order Flow Delta card
+      const ofDelta = document.getElementById('ofDelta');
+      ofDelta.textContent = fmtCompactUsd(s.delta);
+      ofDelta.className = 'metric-val ' + (s.delta >= 0 ? 'text-green' : 'text-red');
+    }
+
+    // =========================================================================
+    // 5. INTERACTIVE CHART (LIGHTWEIGHT CHARTS)
+    // =========================================================================
+    function initChart() {
+      const container = document.getElementById('chartContainer');
+      const isDark = STATE.theme === 'dark';
+      STATE.chart = LightweightCharts.createChart(container, {
+        width: container.clientWidth,
+        height: container.clientHeight,
+        layout: {
+          background: { type: 'solid', color: isDark ? '#0d1322' : '#ffffff' },
+          textColor: isDark ? '#94a3b8' : '#334155'
+        },
+        grid: {
+          vertLines: { color: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.06)' },
+          horzLines: { color: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.06)' }
+        },
+        crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+        rightPriceScale: { borderColor: isDark ? '#1f2a44' : '#cbd5e1' },
+        timeScale: { borderColor: isDark ? '#1f2a44' : '#cbd5e1', timeVisible: true }
+      });
+
+      STATE.candleSeries = STATE.chart.addCandlestickSeries({
+        upColor: '#10b981',
+        downColor: '#f43f5e',
+        borderVisible: false,
+        wickUpColor: '#10b981',
+        wickDownColor: '#f43f5e'
+      });
+
+      STATE.donchHiSeries = STATE.chart.addLineSeries({
+        color: '#10b981',
+        lineWidth: 1.5,
+        lineStyle: LightweightCharts.LineStyle.Dashed,
+        priceLineVisible: false
+      });
+
+      STATE.donchLoSeries = STATE.chart.addLineSeries({
+        color: '#f43f5e',
+        lineWidth: 1.5,
+        lineStyle: LightweightCharts.LineStyle.Dashed,
+        priceLineVisible: false
+      });
+
+      STATE.ema1dSeries = STATE.chart.addLineSeries({
+        color: '#f59e0b',
+        lineWidth: 2,
+        priceLineVisible: false
+      });
+
+      window.addEventListener('resize', () => {
+        if (STATE.chart) {
+          STATE.chart.applyOptions({
+            width: container.clientWidth,
+            height: container.clientHeight
+          });
+        }
+        drawEquityCurve();
+      });
+    }
+
+    function updateChartTheme() {
+      if (!STATE.chart) return;
+      const isDark = STATE.theme === 'dark';
+      STATE.chart.applyOptions({
+        layout: {
+          background: { type: 'solid', color: isDark ? '#0d1322' : '#ffffff' },
+          textColor: isDark ? '#94a3b8' : '#334155'
+        },
+        grid: {
+          vertLines: { color: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.06)' },
+          horzLines: { color: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.06)' }
+        },
+        rightPriceScale: { borderColor: isDark ? '#1f2a44' : '#cbd5e1' },
+        timeScale: { borderColor: isDark ? '#1f2a44' : '#cbd5e1' }
+      });
+    }
+
+    function clearPriceLines() {
+      if (!STATE.candleSeries) return;
+      STATE.priceLines.forEach(pl => {
+        try { STATE.candleSeries.removePriceLine(pl); } catch (_) {}
+      });
+      STATE.priceLines = [];
+    }
+
+    function renderChartData() {
+      if (!STATE.chart || STATE.candles4h.length < 35) return;
+
+      const c4 = STATE.candles4h;
+      const c1d = STATE.candles1d;
+
+      STATE.candleSeries.setData(c4.map(b => ({ time: b.t, open: b.o, high: b.h, low: b.l, close: b.c })));
+
+      // Donchian 30 series (prior 30 closed bars)
+      const hiData = [];
+      const loData = [];
+      for (let i = 30; i < c4.length; i++) {
+        let hi = -Infinity, lo = Infinity;
+        for (let j = i - 30; j < i; j++) {
+          if (c4[j].h > hi) hi = c4[j].h;
+          if (c4[j].l < lo) lo = c4[j].l;
+        }
+        hiData.push({ time: c4[i].t, value: hi });
+        loData.push({ time: c4[i].t, value: lo });
+      }
+      STATE.donchHiSeries.setData(hiData);
+      STATE.donchLoSeries.setData(loData);
+
+      // Map 1D EMA50 (strictly prior closed 1D bar) onto 4H timestamps
+      const ema1dArr = calcEMA(c1d.map(b => b.c), 50);
+      const emaData = [];
+      let dIdx = 0;
+      for (let i = 0; i < c4.length; i++) {
+        while (dIdx + 1 < c1d.length && c1d[dIdx + 1].closeTime < c4[i].t) dIdx++;
+        if (ema1dArr[dIdx] !== null && c1d[dIdx].closeTime < c4[i].t) {
+          emaData.push({ time: c4[i].t, value: ema1dArr[dIdx] });
+        }
+      }
+      STATE.ema1dSeries.setData(emaData);
+
+      // Price lines: Active/Hypothetical Entry & SL + Estimated Liq Zones
+      clearPriceLines();
+      const s = STATE.signal;
+      const showHypo = document.getElementById('toggleHypo').checked;
+      const showLiq = document.getElementById('toggleLiq').checked;
+      document.getElementById('liqDisclaimer').style.display = showLiq ? 'inline' : 'none';
+
+      if (s) {
+        document.getElementById('chartLegendInfo').textContent =
+          `Donchian 30 Hi: ${fmtUsd(s.hi30)} | Lo: ${fmtUsd(s.lo30)} | 1D EMA50: ${fmtUsd(s.ema50_1d)} | ATR(14): ${fmtUsd(s.atr14)}`;
+
+        if (s.dir === 'LONG' || s.dir === 'SHORT') {
+          STATE.priceLines.push(STATE.candleSeries.createPriceLine({
+            price: s.entryRef, color: '#3b82f6', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Solid, title: `${s.dir} ENTRY`
+          }));
+          STATE.priceLines.push(STATE.candleSeries.createPriceLine({
+            price: s.initSl, color: '#f43f5e', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Dotted, title: 'INIT SL (2×ATR)'
+          }));
+        } else if (showHypo) {
+          const hypoSlL = s.hi30 - Math.max(2 * s.atr14, s.hi30 * 0.012);
+          const hypoSlS = s.lo30 + Math.max(2 * s.atr14, s.lo30 * 0.012);
+          STATE.priceLines.push(STATE.candleSeries.createPriceLine({
+            price: s.hi30, color: 'rgba(16,185,129,0.7)', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.SparseDotted, title: 'LONG BREAKOUT'
+          }));
+          STATE.priceLines.push(STATE.candleSeries.createPriceLine({
+            price: hypoSlL, color: 'rgba(244,63,94,0.45)', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.SparseDotted, title: 'HYPO LONG SL'
+          }));
+          STATE.priceLines.push(STATE.candleSeries.createPriceLine({
+            price: s.lo30, color: 'rgba(244,63,94,0.7)', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.SparseDotted, title: 'SHORT BREAKOUT'
+          }));
+          STATE.priceLines.push(STATE.candleSeries.createPriceLine({
+            price: hypoSlS, color: 'rgba(16,185,129,0.45)', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.SparseDotted, title: 'HYPO SHORT SL'
+          }));
+        }
+
+        if (showLiq && STATE.livePrice > 0) {
+          const px = STATE.livePrice;
+          const tag = t('estLiqTag');
+          [25, 50, 100].forEach(lev => {
+            const dist = 1 / lev;
+            STATE.priceLines.push(STATE.candleSeries.createPriceLine({
+              price: px * (1 + dist), color: 'rgba(245,158,11,0.55)', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dotted, title: `${lev}x Short Liq (${tag})`
+            }));
+            STATE.priceLines.push(STATE.candleSeries.createPriceLine({
+              price: px * (1 - dist), color: 'rgba(245,158,11,0.55)', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dotted, title: `${lev}x Long Liq (${tag})`
+            }));
+          });
+        }
+      }
+
+      if (STATE.firstFit) {
+        STATE.chart.timeScale().fitContent();
+        STATE.firstFit = false;
+      }
+    }
+
+    // =========================================================================
+    // 6. INSTITUTIONAL ORDER FLOW CONTEXT (OBSERVER-ONLY)
+    // =========================================================================
+    async function fetchOrderFlowContext() {
+      // 1) Coinbase Premium
+      try {
+        let cbPrice = null;
+        try {
+          const r1 = await fetch('https://api.exchange.coinbase.com/products/BTC-USD/ticker', { cache: 'no-store' });
+          if (r1.ok) { const j = await r1.json(); cbPrice = parseFloat(j.price); }
+        } catch (_) {}
+        if (!cbPrice) {
+          const r2 = await fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot', { cache: 'no-store' });
+          if (r2.ok) { const j = await r2.json(); cbPrice = parseFloat(j.data.amount); }
+        }
+        if (cbPrice && STATE.livePrice > 0) {
+          const diff = cbPrice - STATE.livePrice;
+          const pct = (diff / STATE.livePrice) * 100;
+          const el = document.getElementById('ofCbPct');
+          el.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(3)}%`;
+          el.className = 'metric-val ' + (pct > 0.02 ? 'text-green' : pct < -0.02 ? 'text-red' : '');
+          document.getElementById('ofCbUsd').textContent = `${diff >= 0 ? '+' : ''}$${diff.toFixed(1)} (±0.02% thresh)`;
+        }
+      } catch (_) {}
+
+      // 2) Funding Rate (Binance Futures -> Hyperliquid fallback)
+      try {
+        let fr = null, src = '';
+        try {
+          const r = await fetch('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT', { cache: 'no-store' });
+          if (r.ok) { const j = await r.json(); fr = parseFloat(j.lastFundingRate) * 100; src = 'Binance Perp'; }
+        } catch (_) {}
+        if (fr === null) {
+          const r = await fetch('https://api.hyperliquid.xyz/info', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'metaAndAssetCtxs' })
+          });
+          if (r.ok) {
+            const j = await r.json();
+            const idx = j[0].universe.findIndex(u => u.name === 'BTC');
+            if (idx >= 0) { fr = parseFloat(j[1][idx].funding) * 100; src = 'Hyperliquid (1H)'; }
+          }
+        }
+        if (fr !== null) {
+          const el = document.getElementById('ofFunding');
+          el.textContent = `${fr >= 0 ? '+' : ''}${fr.toFixed(4)}%`;
+          el.className = 'metric-val ' + (fr > 0.03 ? 'text-amber' : fr < 0 ? 'text-green' : '');
+          document.getElementById('ofFundingSrc').textContent = src;
+        }
+      } catch (_) {
+        document.getElementById('ofFunding').textContent = 'N/A';
+      }
+
+      // 3) 4H OI Regime / Squeeze Detector
+      try {
+        const r = await fetch('https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=4h&limit=2', { cache: 'no-store' });
+        if (r.ok) {
+          const j = await r.json();
+          if (Array.isArray(j) && j.length >= 2) {
+            const prevOi = parseFloat(j[0].sumOpenInterestValue);
+            const currOi = parseFloat(j[1].sumOpenInterestValue);
+            const oiChg = ((currOi - prevOi) / prevOi) * 100;
+            const c4 = STATE.candles4h;
+            const pxChg = c4.length >= 2 ? ((c4[c4.length - 2].c - c4[c4.length - 2].o) / c4[c4.length - 2].o) * 100 : 0;
+            let regime = 'Neutral';
+            if (pxChg > 0 && oiChg > 0.2) regime = 'Fresh Buying';
+            else if (pxChg > 0 && oiChg < -0.2) regime = 'Short Squeeze';
+            else if (pxChg < 0 && oiChg > 0.2) regime = 'Fresh Selling';
+            else if (pxChg < 0 && oiChg < -0.2) regime = 'Long Liq';
+            document.getElementById('ofOiRegime').textContent = regime;
+            document.getElementById('ofOiChg').textContent = `OI: ${oiChg >= 0 ? '+' : ''}${oiChg.toFixed(2)}% (4H)`;
+          }
+        } else {
+          document.getElementById('ofOiRegime').textContent = 'N/A';
+          document.getElementById('ofOiChg').textContent = 'Geo-restricted';
+        }
+      } catch (_) {
+        document.getElementById('ofOiRegime').textContent = 'N/A';
+        document.getElementById('ofOiChg').textContent = 'Unavailable';
+      }
+
+      // 4) Multi-Exchange Order Book Bid % (Binance + Coinbase)
+      try {
+        let totalBids = 0, totalAsks = 0, sources = [];
+        try {
+          const rb = await fetch('https://data-api.binance.vision/api/v3/depth?symbol=BTCUSDT&limit=100', { cache: 'no-store' });
+          if (rb.ok) {
+            const jb = await rb.json();
+            jb.bids.forEach(([p, q]) => totalBids += parseFloat(p) * parseFloat(q));
+            jb.asks.forEach(([p, q]) => totalAsks += parseFloat(p) * parseFloat(q));
+            sources.push('Binance');
+          }
+        } catch (_) {}
+        try {
+          const rc = await fetch('https://api.exchange.coinbase.com/products/BTC-USD/book?level=2', { cache: 'no-store' });
+          if (rc.ok) {
+            const jc = await rc.json();
+            jc.bids.slice(0, 50).forEach(([p, q]) => totalBids += parseFloat(p) * parseFloat(q));
+            jc.asks.slice(0, 50).forEach(([p, q]) => totalAsks += parseFloat(p) * parseFloat(q));
+            sources.push('Coinbase');
+          }
+        } catch (_) {}
+        if (totalBids + totalAsks > 0) {
+          const bidPct = (totalBids / (totalBids + totalAsks)) * 100;
+          const el = document.getElementById('ofObBid');
+          el.textContent = `${bidPct.toFixed(1)}%`;
+          el.className = 'metric-val ' + (bidPct > 55 ? 'text-green' : bidPct < 45 ? 'text-red' : '');
+          document.getElementById('ofObSrc').textContent = sources.join(' + ');
+        }
+      } catch (_) {
+        document.getElementById('ofObBid').textContent = 'N/A';
+      }
+    }
+
+    // =========================================================================
+    // 7. LIVE DATA REFRESH & TICKER
+    // =========================================================================
+    async function refreshLiveTicker() {
+      try {
+        const res = await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT', { cache: 'no-store' });
+        if (res.ok) {
+          const j = await res.json();
+          STATE.livePrice = parseFloat(j.lastPrice);
+          STATE.price24hPct = parseFloat(j.priceChangePercent);
+          STATE.isSim = false;
+          renderTicker();
+          renderActiveDemoCard();
+          updateCalculator();
+          return;
+        }
+      } catch (_) {}
+      if (STATE.candles4h.length > 0 && STATE.livePrice === 0) {
+        STATE.livePrice = STATE.candles4h[STATE.candles4h.length - 1].c;
+        renderTicker();
+      }
+    }
+
+    function renderTicker() {
+      document.getElementById('livePrice').textContent = fmtUsd(STATE.livePrice, 1);
+      const chgEl = document.getElementById('liveChange');
+      chgEl.textContent = `${STATE.price24hPct >= 0 ? '+' : ''}${STATE.price24hPct.toFixed(2)}%`;
+      chgEl.className = 'price-chg ' + (STATE.price24hPct >= 0 ? 'text-green' : 'text-red');
+
+      const mb = document.getElementById('modeBadge');
+      mb.className = 'badge ' + (STATE.isSim ? 'badge-sim' : 'badge-live');
+      mb.innerHTML = `<span class="dot"></span><span>${STATE.isSim ? t('modeSim') : t('modeLive')}</span>`;
+    }
+
+    async function loadAllMarketData() {
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true;
+      try {
+        const [r4, r1d] = await Promise.all([
+          fetchKlinesWithFallback('4h', 500),
+          fetchKlinesWithFallback('1d', 150)
+        ]);
+        if (r4.ok && r1d.ok) {
+          STATE.candles4h = r4.data;
+          STATE.candles1d = r1d.data;
+          STATE.isSim = false;
+        } else {
+          STATE.candles4h = generateSyntheticCandles(500, 14400, 82000);
+          STATE.candles1d = generateSyntheticCandles(150, 86400, 78000);
+          STATE.livePrice = STATE.candles4h[STATE.candles4h.length - 1].c;
+          STATE.price24hPct = 1.24;
+          STATE.isSim = true;
+        }
+        await refreshLiveTicker();
+        computeLiveStrategy();
+        fetchOrderFlowContext();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 8. SCIENTIFIC 1Y / 2Y / 3Y PAGINATED BACKTEST ENGINE
+    // =========================================================================
+    async function fetchPaginatedKlines(interval, totalNeeded, onProgress) {
+      let collected = [];
+      let endTime = Date.now();
+      const maxLoops = Math.ceil(totalNeeded / 1000) + 1;
+
+      for (let step = 0; step < maxLoops && collected.length < totalNeeded; step++) {
+        const need = Math.min(1000, totalNeeded - collected.length);
+        const res = await fetchKlinesWithFallback(interval, need, endTime);
+        if (!res.ok || res.data.length === 0) break;
+        collected = res.data.concat(collected);
+        endTime = res.data[0].t * 1000 - 1;
+        if (onProgress) onProgress(Math.min(100, (collected.length / totalNeeded) * 100));
+        await new Promise(r => setTimeout(r, 80));
+      }
+      // Deduplicate by timestamp
+      const seen = new Set();
+      return collected.filter(b => {
+        if (seen.has(b.t)) return false;
+        seen.add(b.t);
+        return true;
+      }).sort((a, b) => a.t - b.t);
+    }
+
+    function evaluateSegmentStats(trades) {
+      if (!trades.length) return { trades: 0, wr: 0, pf: 0, retPct: 0, netR: 0 };
+      let wins = 0, grossWin = 0, grossLoss = 0, eq = 1.0, netR = 0;
+      for (const tr of trades) {
+        if (tr.netR > 0) { wins++; grossWin += tr.netR; }
+        else { grossLoss += Math.abs(tr.netR); }
+        netR += tr.netR;
+        eq *= (1 + tr.netR * 0.01);
+      }
+      const pf = grossLoss > 0 ? grossWin / grossLoss : (grossWin > 0 ? 99 : 0);
+      return {
+        trades: trades.length,
+        wr: (wins / trades.length) * 100,
+        pf,
+        retPct: (eq - 1) * 100,
+        netR
+      };
+    }
+
+    async function runScientificBacktest() {
+      const btn = document.getElementById('runBtBtn');
+      const pWrap = document.getElementById('btProgressWrap');
+      const pFill = document.getElementById('btProgressFill');
+      const pText = document.getElementById('btProgressText');
+      const pPct = document.getElementById('btProgressPct');
+
+      btn.disabled = true;
+      pWrap.style.display = 'flex';
+      pFill.style.width = '5%';
+      pText.textContent = `Fetching ${STATE.btDays}d 4H & 1D history from Binance Vision...`;
+      pPct.textContent = '5%';
+
+      try {
+        const bars4hNeeded = STATE.btDays * 6 + 60;
+        const bars1dNeeded = STATE.btDays + 70;
+
+        let c4 = await fetchPaginatedKlines('4h', bars4hNeeded, pct => {
+          const overall = Math.round(pct * 0.75);
+          pFill.style.width = overall + '%';
+          pPct.textContent = overall + '%';
+        });
+
+        let c1d = await fetchPaginatedKlines('1d', bars1dNeeded, pct => {
+          const overall = 75 + Math.round(pct * 0.2);
+          pFill.style.width = overall + '%';
+          pPct.textContent = overall + '%';
+        });
+
+        if (c4.length < 200 || c1d.length < 80) {
+          c4 = generateSyntheticCandles(bars4hNeeded, 14400, 42000);
+          c1d = generateSyntheticCandles(bars1dNeeded, 86400, 40000);
+        }
+
+        pText.textContent = 'Running Zero-Lookahead Simulation...';
+        pFill.style.width = '98%';
+        pPct.textContent = '98%';
+
+        const atr4h = calcATRWilder(c4, 14);
+        const ema1d = calcEMA(c1d.map(b => b.c), 50);
+
+        const trades = [];
+        const equityPoints = [100];
+        let equity = 100;
+        let peakEq = 100;
+        let maxDD = 0;
+        let curLS = 0;
+        let maxLS = 0;
+
+        let pos = null;
+        let dIdx = 0;
+
+        // Loop strictly over closed bars; entry executes on Open of bar i+1
+        for (let i = 31; i < c4.length - 1; i++) {
+          const bar = c4[i];
+          const nextBar = c4[i + 1];
+
+          // Align strictly closed 1D bar prior to current 4H bar
+          while (dIdx + 1 < c1d.length && c1d[dIdx + 1].closeTime < bar.t) dIdx++;
+          const macroEma = ema1d[dIdx];
+          const macroClose = c1d[dIdx].c;
+
+          // 1) Manage open position on current bar (Conservative SL-First)
+          if (pos) {
+            pos.barsHeld++;
+            let exited = false;
+            let exitPx = 0;
+
+            if (pos.dir === 'LONG') {
+              if (bar.l <= pos.trailSl) {
+                exitPx = Math.min(bar.o, pos.trailSl);
+                exited = true;
+              } else {
+                const newTrail = bar.c - 3.0 * (atr4h[i] || pos.atr);
+                if (newTrail > pos.trailSl) pos.trailSl = newTrail;
+              }
+            } else {
+              if (bar.h >= pos.trailSl) {
+                exitPx = Math.max(bar.o, pos.trailSl);
+                exited = true;
+              } else {
+                const newTrail = bar.c + 3.0 * (atr4h[i] || pos.atr);
+                if (newTrail < pos.trailSl) pos.trailSl = newTrail;
+              }
+            }
+
+            if (exited) {
+              const rawPnl = pos.dir === 'LONG' ? (exitPx - pos.entry) : (pos.entry - exitPx);
+              const feeCost = pos.entry * 0.0010; // 0.10% round-trip fee + slippage
+              const fundingCost = pos.entry * 0.00005 * pos.barsHeld; // 0.005% per 4H bar
+              const netPnl = rawPnl - feeCost - fundingCost;
+              const netR = netPnl / pos.riskDist;
+
+              equity *= (1 + netR * 0.01);
+              equityPoints.push(equity);
+              if (equity > peakEq) peakEq = equity;
+              const dd = ((peakEq - equity) / peakEq) * 100;
+              if (dd > maxDD) maxDD = dd;
+
+              if (netR <= 0) { curLS++; if (curLS > maxLS) maxLS = curLS; }
+              else curLS = 0;
+
+              trades.push({
+                dir: pos.dir,
+                entryTime: pos.entryTime,
+                entry: pos.entry,
+                exit: exitPx,
+                barsHeld: pos.barsHeld,
+                netR,
+                reason: netR > 0 ? 'TRAIL' : 'SL'
+              });
+              pos = null;
+            }
+          }
+
+          // 2) Check for new entry signal on closed bar i -> execute at Open of bar i+1
+          if (!pos && atr4h[i] && macroEma !== null && c1d[dIdx].closeTime < bar.t) {
+            let hi30 = -Infinity, lo30 = Infinity;
+            for (let k = i - 30; k < i; k++) {
+              if (c4[k].h > hi30) hi30 = c4[k].h;
+              if (c4[k].l < lo30) lo30 = c4[k].l;
+            }
+
+            let sigDir = null;
+            if (bar.c > hi30 && bar.delta > 0 && macroClose > macroEma) sigDir = 'LONG';
+            else if (bar.c < lo30 && bar.delta < 0 && macroClose < macroEma) sigDir = 'SHORT';
+
+            if (sigDir) {
+              const entryPx = nextBar.o;
+              const riskDist = Math.max(2.0 * atr4h[i], entryPx * 0.012);
+              const initSl = sigDir === 'LONG' ? entryPx - riskDist : entryPx + riskDist;
+              pos = {
+                dir: sigDir,
+                entryTime: nextBar.t,
+                entry: entryPx,
+                riskDist,
+                initSl,
+                trailSl: initSl,
+                atr: atr4h[i],
+                barsHeld: 0
+              };
+            }
+          }
+        }
+
+        const totalStats = evaluateSegmentStats(trades);
+        const midIdx = Math.floor(trades.length / 2);
+        const half1 = evaluateSegmentStats(trades.slice(0, midIdx));
+        const half2 = evaluateSegmentStats(trades.slice(midIdx));
+
+        STATE.btResult = {
+          totalStats,
+          half1,
+          half2,
+          maxDD,
+          maxLS,
+          equityPoints,
+          trades
+        };
+
+        renderBacktestResults();
+        updateCalculator();
+      } finally {
+        pFill.style.width = '100%';
+        pPct.textContent = '100%';
+        setTimeout(() => { pWrap.style.display = 'none'; }, 400);
+        btn.disabled = false;
+      }
+    }
+
+    function renderBacktestResults() {
+      const r = STATE.btResult;
+      if (!r) return;
+      const s = r.totalStats;
+
+      document.getElementById('btKpiTrades').textContent = s.trades;
+      document.getElementById('btKpiWr').textContent = `${s.wr.toFixed(1)}%`;
+      const pfEl = document.getElementById('btKpiPf');
+      pfEl.textContent = s.pf.toFixed(2);
+      pfEl.className = 'metric-val ' + (s.pf >= 1.3 ? 'text-green' : s.pf < 1 ? 'text-red' : 'text-amber');
+
+      const retEl = document.getElementById('btKpiRet');
+      retEl.textContent = `${s.retPct >= 0 ? '+' : ''}${s.retPct.toFixed(1)}%`;
+      retEl.className = 'metric-val ' + (s.retPct >= 0 ? 'text-green' : 'text-red');
+
+      const nrEl = document.getElementById('btKpiNetR');
+      nrEl.textContent = `${s.netR >= 0 ? '+' : ''}${s.netR.toFixed(2)}R`;
+      nrEl.className = 'metric-val ' + (s.netR >= 0 ? 'text-green' : 'text-red');
+
+      document.getElementById('btKpiDd').textContent = `${r.maxDD.toFixed(1)}%`;
+      document.getElementById('btKpiLs').textContent = r.maxLS;
+
+      // Two-Half OOS Table
+      const bothPass = r.half1.pf > 1.0 && r.half1.retPct > 0 && r.half2.pf > 1.0 && r.half2.retPct > 0;
+      const oosBadge = document.getElementById('oosBadge');
+      oosBadge.className = 'badge ' + (bothPass ? 'badge-live' : 'badge-red');
+      oosBadge.textContent = bothPass ? t('passBoth') : t('failSplit');
+
+      document.getElementById('oosTableBody').innerHTML = `
+        <tr>
+          <td><strong>${t('half1')}</strong></td>
+          <td>${r.half1.trades}</td>
+          <td>${r.half1.wr.toFixed(1)}%</td>
+          <td class="${r.half1.pf >= 1 ? 'text-green' : 'text-red'}"><strong>${r.half1.pf.toFixed(2)}</strong></td>
+          <td class="${r.half1.retPct >= 0 ? 'text-green' : 'text-red'}"><strong>${r.half1.retPct >= 0 ? '+' : ''}${r.half1.retPct.toFixed(1)}%</strong></td>
+        </tr>
+        <tr>
+          <td><strong>${t('half2')}</strong></td>
+          <td>${r.half2.trades}</td>
+          <td>${r.half2.wr.toFixed(1)}%</td>
+          <td class="${r.half2.pf >= 1 ? 'text-green' : 'text-red'}"><strong>${r.half2.pf.toFixed(2)}</strong></td>
+          <td class="${r.half2.retPct >= 0 ? 'text-green' : 'text-red'}"><strong>${r.half2.retPct >= 0 ? '+' : ''}${r.half2.retPct.toFixed(1)}%</strong></td>
+        </tr>
+      `;
+
+      // Last 15 Trades
+      const last15 = r.trades.slice(-15).reverse();
+      document.getElementById('btTradesBody').innerHTML = last15.length ? last15.map((tr, idx) => {
+        const dt = new Date(tr.entryTime * 1000).toISOString().slice(0, 16).replace('T', ' ');
+        return `
+          <tr>
+            <td>${r.trades.length - idx}</td>
+            <td class="${tr.dir === 'LONG' ? 'text-green' : 'text-red'}"><strong>${tr.dir}</strong></td>
+            <td>${dt}</td>
+            <td>${fmtUsd(tr.entry, 1)}</td>
+            <td>${fmtUsd(tr.exit, 1)}</td>
+            <td>${tr.barsHeld}</td>
+            <td class="${tr.netR >= 0 ? 'text-green' : 'text-red'}"><strong>${tr.netR >= 0 ? '+' : ''}${tr.netR.toFixed(2)}R</strong></td>
+            <td><span class="badge ${tr.reason === 'TRAIL' ? 'badge-live' : 'badge-red'}">${tr.reason}</span></td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="8" class="text-muted">${t('btEmpty')}</td></tr>`;
+
+      drawEquityCurve();
+    }
+
+    function drawEquityCurve() {
+      const canvas = document.getElementById('equityCanvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(100, rect.width * dpr);
+      canvas.height = Math.max(100, rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const isDark = STATE.theme === 'dark';
+
+      ctx.fillStyle = isDark ? '#0d1322' : '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+
+      const pts = STATE.btResult ? STATE.btResult.equityPoints : [100];
+      if (pts.length < 2) {
+        ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+        ctx.font = '12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(t('btEmpty'), w / 2, h / 2);
+        return;
+      }
+
+      const pad = { l: 42, r: 14, t: 16, b: 22 };
+      const minV = Math.min(...pts) * 0.99;
+      const maxV = Math.max(...pts) * 1.01;
+      const range = Math.max(1, maxV - minV);
+
+      // Grid lines
+      ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.t + ((h - pad.t - pad.b) * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, y);
+        ctx.lineTo(w - pad.r, y);
+        ctx.stroke();
+
+        const val = maxV - (range * i) / 4;
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(val.toFixed(0), pad.l - 6, y + 3);
+      }
+
+      // Equity Line
+      const isProfit = pts[pts.length - 1] >= pts[0];
+      const lineColor = isProfit ? '#10b981' : '#f43f5e';
+
+      ctx.beginPath();
+      pts.forEach((v, idx) => {
+        const x = pad.l + ((w - pad.l - pad.r) * idx) / (pts.length - 1);
+        const y = pad.t + ((maxV - v) / range) * (h - pad.t - pad.b);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Area Fill
+      ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.lineTo(pad.l, h - pad.b);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, pad.t, 0, h - pad.b);
+      grad.addColorStop(0, isProfit ? 'rgba(16,185,129,0.28)' : 'rgba(244,63,94,0.28)');
+      grad.addColorStop(1, 'rgba(16,185,129,0.0)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    // =========================================================================
+    // 9. RISK & POSITION SIZE CALCULATOR
+    // =========================================================================
+    function updateCalculator() {
+      const bal = parseFloat(document.getElementById('calcBalance').value) || 0;
+      const riskPct = parseFloat(document.getElementById('calcRiskPct').value) || 0;
+      const lev = Math.max(1, Math.min(20, parseFloat(document.getElementById('calcLev').value) || 1));
+      const dir = document.getElementById('calcDir').value;
+
+      // Dynamic Backtest Win Rate
+      document.getElementById('calcBtWr').textContent = STATE.btResult
+        ? `${STATE.btResult.totalStats.wr.toFixed(1)}% (${STATE.btResult.totalStats.trades} trades)`
+        : '-- (Run Backtest)';
+
+      // Explicit Red Warning if Risk > 2.0% (do NOT silently cap)
+      document.getElementById('riskHighWarn').classList.toggle('show', riskPct > 2.0);
+
+      const entry = STATE.livePrice || (STATE.signal ? STATE.signal.entryRef : 0);
+      if (!entry || bal <= 0 || riskPct <= 0) return;
+
+      const slDist = STATE.signal ? STATE.signal.slDist : entry * 0.015;
+      const slPct = (slDist / entry) * 100;
+      const initSl = dir === 'LONG' ? entry - slDist : entry + slDist;
+
+      const riskUsd = bal * (riskPct / 100);
+      const posBtc = riskUsd / slDist;
+      const posUsdt = posBtc * entry;
+      const marginReq = posUsdt / lev;
+
+      // Estimated Liquidation Price (approx 95% of 1/lev distance)
+      const liqDistPct = (100 / lev) * 0.95;
+      const liqPx = dir === 'LONG'
+        ? entry * (1 - liqDistPct / 100)
+        : entry * (1 + liqDistPct / 100);
+
+      const liqCloserThanSl = dir === 'LONG' ? (liqPx >= initSl) : (liqPx <= initSl);
+      document.getElementById('liqWarnBox').classList.toggle('show', liqCloserThanSl);
+
+      document.getElementById('outPosUsdt').textContent = fmtUsd(posUsdt, 0);
+      document.getElementById('outPosBtc').textContent = `${posBtc.toFixed(4)} BTC`;
+      document.getElementById('outRiskUsd').textContent = fmtUsd(riskUsd, 2);
+      document.getElementById('outSlDist').textContent = `SL: ${slPct.toFixed(2)}% (${fmtUsd(initSl, 1)})`;
+      document.getElementById('outLiqPx').textContent = fmtUsd(liqPx, 1);
+      document.getElementById('outLiqPx').className = 'metric-val ' + (liqCloserThanSl ? 'text-red' : 'text-green');
+      document.getElementById('outMarginReq').textContent = `Margin: ${fmtUsd(marginReq, 0)} (${lev}x)`;
+    }
+
+    function copyTradePlan() {
+      const bal = document.getElementById('calcBalance').value;
+      const riskPct = document.getElementById('calcRiskPct').value;
+      const lev = document.getElementById('calcLev').value;
+      const dir = document.getElementById('calcDir').value;
+      const posUsdt = document.getElementById('outPosUsdt').textContent;
+      const posBtc = document.getElementById('outPosBtc').textContent;
+      const slDist = document.getElementById('outSlDist').textContent;
+      const liqPx = document.getElementById('outLiqPx').textContent;
+
+      const text = [
+        `BTC Quant Donchian 4H v8.0 — Trade Plan`,
+        `Direction: ${dir} | Entry Ref: ${fmtUsd(STATE.livePrice, 1)}`,
+        `Initial ${slDist} | Trail: 3.0x ATR (No TP Cap)`,
+        `Balance: $${bal} | Risk: ${riskPct}% | Leverage: ${lev}x`,
+        `Position Size: ${posUsdt} (${posBtc}) | Est. Liq: ${liqPx}`
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(t('copiedMsg'));
+      } catch (_) {
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast(t('copiedMsg')));
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 10. 30-TRADE DEMO VALIDATION JOURNAL (LOCALSTORAGE)
+    // =========================================================================
+    function loadJournal() {
+      try {
+        const raw = localStorage.getItem(JOURNAL_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.closed)) STATE.journal = parsed;
+        }
+      } catch (_) {}
+      renderJournal();
+    }
+
+    function saveJournal() {
+      try { localStorage.setItem(JOURNAL_KEY, JSON.stringify(STATE.journal)); } catch (_) {}
+    }
+
+    function openDemoTrade(dir) {
+      if (STATE.journal.active) {
+        showToast(t('activeDemoExists'));
+        return;
+      }
+      const s = STATE.signal;
+      if (!s || !STATE.livePrice) return;
+
+      const barTime = s.last4h.t;
+      if (STATE.journal.lastOpenedBarTime === barTime) {
+        showToast(t('dupDemoMsg'));
+        return;
+      }
+
+      const entry = STATE.livePrice;
+      const riskDist = Math.max(2.0 * s.atr14, entry * 0.012);
+      const initSl = dir === 'LONG' ? entry - riskDist : entry + riskDist;
+      const bal = parseFloat(document.getElementById('calcBalance').value) || 10000;
+      const riskPct = parseFloat(document.getElementById('calcRiskPct').value) || 1.0;
+      const riskUsd = bal * (riskPct / 100);
+
+      STATE.journal.active = {
+        dir,
+        entry,
+        initSl,
+        trailSl: initSl,
+        riskDist,
+        riskUsd,
+        openedAt: Date.now(),
+        barTime
+      };
+      STATE.journal.lastOpenedBarTime = barTime;
+      saveJournal();
+      renderJournal();
+    }
+
+    function updateActiveTrailSl() {
+      const act = STATE.journal.active;
+      const s = STATE.signal;
+      if (!act || !s) return;
+      const refClose = s.last4h.c;
+      const newTrail = act.dir === 'LONG'
+        ? refClose - 3.0 * s.atr14
+        : refClose + 3.0 * s.atr14;
+
+      let moved = false;
+      if (act.dir === 'LONG' && newTrail > act.trailSl) { act.trailSl = newTrail; moved = true; }
+      if (act.dir === 'SHORT' && newTrail < act.trailSl) { act.trailSl = newTrail; moved = true; }
+
+      if (moved) {
+        saveJournal();
+        renderActiveDemoCard();
+        showToast(t('trailUpdated'));
+      } else {
+        showToast(t('trailNoMove'));
+      }
+    }
+
+    function closeDemoTrade(mode) {
+      const act = STATE.journal.active;
+      if (!act) return;
+      const exitPx = mode === 'SL' ? act.trailSl : (STATE.livePrice || act.entry);
+      const rawPnl = act.dir === 'LONG' ? (exitPx - act.entry) : (act.entry - exitPx);
+      const netR = rawPnl / act.riskDist;
+
+      STATE.journal.closed.unshift({
+        dir: act.dir,
+        entry: act.entry,
+        exit: exitPx,
+        netR,
+        reason: mode === 'SL' ? 'ACTIVE SL' : 'MARKET',
+        closedAt: Date.now()
+      });
+      STATE.journal.active = null;
+      saveJournal();
+      renderJournal();
+    }
+
+    function renderActiveDemoCard() {
+      const act = STATE.journal.active;
+      const card = document.getElementById('activeDemoCard');
+      if (!act) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'flex';
+      const px = STATE.livePrice || act.entry;
+      const rawPnl = act.dir === 'LONG' ? (px - act.entry) : (act.entry - px);
+      const floatR = rawPnl / act.riskDist;
+      const floatUsd = floatR * act.riskUsd;
+
+      document.getElementById('activeDemoTitle').textContent = `ACTIVE DEMO ${act.dir}`;
+      const pnlEl = document.getElementById('activeDemoPnl');
+      pnlEl.textContent = `${floatR >= 0 ? '+' : ''}${floatR.toFixed(2)}R (${floatUsd >= 0 ? '+' : ''}${fmtUsd(floatUsd, 2)})`;
+      pnlEl.className = 'badge ' + (floatR >= 0 ? 'badge-live' : 'badge-red');
+
+      document.getElementById('demoActEntry').textContent = fmtUsd(act.entry, 1);
+      document.getElementById('demoActInitSl').textContent = fmtUsd(act.initSl, 1);
+      document.getElementById('demoActTrailSl').textContent = fmtUsd(act.trailSl, 1);
+    }
+
+    function renderJournal() {
+      const closed = STATE.journal.closed;
+      const count = closed.length;
+      const pct = Math.min(100, (count / 30) * 100);
+      document.getElementById('demoProgressLabel').textContent = `${count} / 30 ${t('demoCompleted')}`;
+      document.getElementById('demoProgressFill').style.width = pct + '%';
+
+      let wins = 0, be = 0, losses = 0, netR = 0;
+      closed.forEach(tr => {
+        netR += tr.netR;
+        if (tr.netR > 0.05) wins++;
+        else if (tr.netR < -0.05) losses++;
+        else be++;
+      });
+
+      document.getElementById('demoWins').textContent = wins;
+      document.getElementById('demoBe').textContent = be;
+      document.getElementById('demoLosses').textContent = losses;
+      document.getElementById('demoWr').textContent = count ? `${((wins / count) * 100).toFixed(1)}%` : '0%';
+      const nrEl = document.getElementById('demoNetR');
+      nrEl.textContent = `${netR >= 0 ? '+' : ''}${netR.toFixed(2)}R`;
+      nrEl.className = 'metric-val ' + (netR >= 0 ? 'text-green' : 'text-red');
+
+      document.getElementById('demoHistoryBody').innerHTML = count ? closed.map((tr, idx) => `
+        <tr>
+          <td>${count - idx}</td>
+          <td class="${tr.dir === 'LONG' ? 'text-green' : 'text-red'}"><strong>${tr.dir}</strong></td>
+          <td>${fmtUsd(tr.entry, 1)}</td>
+          <td>${fmtUsd(tr.exit, 1)}</td>
+          <td class="${tr.netR >= 0 ? 'text-green' : 'text-red'}"><strong>${tr.netR >= 0 ? '+' : ''}${tr.netR.toFixed(2)}R</strong></td>
+          <td><span class="badge badge-muted">${tr.reason}</span></td>
+        </tr>
+      `).join('') : `<tr><td colspan="6" class="text-muted">${t('noDemoTrades')}</td></tr>`;
+
+      renderActiveDemoCard();
+    }
+
+    // =========================================================================
+    // 11. LANGUAGE, THEME & CLOCKS
+    // =========================================================================
+    function applyLanguage(lang) {
+      STATE.lang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = (lang === 'ku' || lang === 'ar') ? 'rtl' : 'ltr';
+
+      document.querySelectorAll('[data-lang]').forEach(b => {
+        b.classList.toggle('active', b.dataset.lang === lang);
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[lang] && I18N[lang][key]) el.textContent = I18N[lang][key];
+      });
+
+      renderTicker();
+      renderDecisionCard();
+      renderChartData();
+      renderBacktestResults();
+      renderJournal();
+    }
+
+    function toggleTheme() {
+      STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', STATE.theme);
+      document.getElementById('themeBtn').textContent = STATE.theme === 'dark' ? '🌙' : '☀️';
+      updateChartTheme();
+      drawEquityCurve();
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      document.getElementById('clockUtc').textContent = now.toISOString().slice(11, 19);
+      const erbil = new Date(now.getTime() + 3 * 3600 * 1000);
+      document.getElementById('clockErbil').textContent = erbil.toISOString().slice(11, 19);
+    }
+
+    // =========================================================================
+    // 12. EVENT LISTENERS & BOOTSTRAP
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initChart();
+      loadJournal();
+      updateClocks();
+      setInterval(updateClocks, 1000);
+
+      // Language Switcher
+      document.querySelectorAll('[data-lang]').forEach(btn => {
+        btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+      });
+
+      // Theme & Refresh
+      document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+      document.getElementById('refreshBtn').addEventListener('click', loadAllMarketData);
+
+      // Chart Toggles
+      document.getElementById('toggleHypo').addEventListener('change', renderChartData);
+      document.getElementById('toggleLiq').addEventListener('change', renderChartData);
+      document.getElementById('resetZoomBtn').addEventListener('click', () => {
+        if (STATE.chart) STATE.chart.timeScale().fitContent();
+      });
+
+      // News Guard Toggle
+      document.getElementById('newsGuardBtn').addEventListener('click', () => {
+        STATE.newsLocked = !STATE.newsLocked;
+        renderDecisionCard();
+      });
+
+      // Backtest Controls
+      document.querySelectorAll('#btPeriodGroup .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#btPeriodGroup .seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          STATE.btDays = parseInt(btn.dataset.days, 10);
+        });
+      });
+      document.getElementById('runBtBtn').addEventListener('click', runScientificBacktest);
+
+      // Calculator Controls
+      ['calcBalance', 'calcRiskPct', 'calcLev', 'calcDir'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateCalculator);
+        document.getElementById(id).addEventListener('change', updateCalculator);
+      });
+      document.getElementById('copyPlanBtn').addEventListener('click', copyTradePlan);
+
+      // Demo Journal Controls
+      document.getElementById('openDemoLongBtn').addEventListener('click', () => openDemoTrade('LONG'));
+      document.getElementById('openDemoShortBtn').addEventListener('click', () => openDemoTrade('SHORT'));
+      document.getElementById('updateTrailBtn').addEventListener('click', updateActiveTrailSl);
+      document.getElementById('closeAtSlBtn').addEventListener('click', () => closeDemoTrade('SL'));
+      document.getElementById('closeAtMktBtn').addEventListener('click', () => closeDemoTrade('MKT'));
+
+      // Custom Reset Modal
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('resetJournalBtn').addEventListener('click', () => modal.classList.add('show'));
+      document.getElementById('cancelResetBtn').addEventListener('click', () => modal.classList.remove('show'));
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        STATE.journal = { active: null, closed: [], lastOpenedBarTime: 0 };
+        saveJournal();
+        renderJournal();
+        modal.classList.remove('show');
+      });
+
+      // Initial Load + 10s Live Ticker Refresh
+      loadAllMarketData();
+      setInterval(refreshLiveTicker, 10000);
+      drawEquityCurve();
+    });
+  </script>
+</body>
+</html>
